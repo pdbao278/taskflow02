@@ -453,3 +453,110 @@ function ErrorFallback({ error, retry }) {
 - `/app/team`: Hiển thị `"Không có quyền truy cập"` nếu role = MEMBER
 - `/app/reports`: Hiển thị `"Không có quyền truy cập"` nếu role = MEMBER
 - `/app/settings`: Hiển thị `"Không có quyền truy cập"` nếu role ≠ ADMIN
+
+---
+
+## 10. Wireframes & Giao diện mẫu (ASCII Mockups)
+
+Mục này mô phỏng cấu trúc giao diện cho các đường dẫn (routes) cốt lõi của TaskFlow, dựa trên yêu cầu từ PRD (\`PRD.md\`).
+
+### 10.1 My Tasks (`/app/my-tasks`)
+Giao diện quản lý công việc cá nhân dành cho mọi thành viên.
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ☰ TaskFlow   [Search task...]                🔔 (2)   [Avatar: Minh]    │
+├──────────┬──────────────────────────────────────────────────────────────┤
+│ 👤 My Tasks│ ❖ My Tasks                                                     │
+│ 👥 Team    │ [Filter: All ▾] [Filter: Status ▾]                         │
+│ 📁 Projects│                                                              │
+│ 📊 Reports │ 🔴 Overdue                                                   │
+│ ⚙️ Settings│ ▢ [URGENT] Fix auth bug (Due: Hôm qua)       Project A       │
+│          │                                                              │
+│          │ 📅 Today                                                     │
+│          │ ▢ [HIGH] Viết API login (Due: Hôm nay)         Project A       │
+│          │                                                              │
+│          │ 🗓️ Upcoming                                                    │
+│          │ ▢ [MEDIUM] Design DB schema (Due: 12/05)       Project B       │
+└──────────┴──────────────────────────────────────────────────────────────┘
+```
+
+### 10.2 Team Kanban (`/app/team`)
+Giao diện quản lý toàn bộ task của team dành cho Manager/Admin.
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ☰ TaskFlow   [Search task...]                🔔 (0)   [Avatar: Minh]    │
+├──────────┬──────────────────────────────────────────────────────────────┤
+│ 👤 My Tasks│ ❖ Team Board   [Assignee ▾] [Project ▾] [Priority ▾]           │
+│ 👥 Team    │                                                              │
+│ 📁 Projects│ ┌─ TO DO (2) ───┐ ┌─ IN PROGRESS (1)┐ ┌─ IN REVIEW (1)┐    │
+│ 📊 Reports │ │ [High] Task 1   │ │ [Med] Task 3    │ │ [Low] Task 4    │    │
+│ ⚙️ Settings│ │ 👤 Tuan         │ │ 👤 Lan          │ │ 👤 Minh         │    │
+│          │ ├───────────────┤ ├───────────────┤ ├───────────────┤    │
+│          │ │ [Low] Task 2    │ │                 │ │                 │    │
+│          │ │ 👤 (Unassigned) │ │                 │ │                 │    │
+│          │ └───────────────┘ └───────────────┘ └───────────────┘    │
+└──────────┴──────────────────────────────────────────────────────────────┘
+```
+
+### 10.3 Reports (`/app/reports`)
+Trang báo cáo thống kê cho Manager.
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ☰ TaskFlow   [Search task...]                🔔 (0)   [Avatar: Minh]    │
+├──────────┬──────────────────────────────────────────────────────────────┤
+│ 👤 My Tasks│ ❖ Team Reports                                                 │
+│ 👥 Team    │                                                              │
+│ 📁 Projects│ 📊 Tasks Completed (4 weeks)                                 │
+│ 📊 Reports │   [ █ T1 ] [ ██ T2 ] [ ███ T3 ] [ █ T4 ]                     │
+│ ⚙️ Settings│                                                              │
+│          │ 📋 Member Performance                                          │
+│          │ | Member | Assigned | Completed | Overdue | Completion % |   │
+│          │ |--------|----------|-----------|---------|--------------|   │
+│          │ | 👤 Tuan|       10 |         8 |       1 |          80% |   │
+│          │ | 👤 Lan |        5 |         5 |       0 |         100% |   │
+└──────────┴──────────────────────────────────────────────────────────────┘
+```
+
+### 10.4 Workspace Members (`/app/settings/members`)
+Quản lý thành viên workspace dành cho Admin.
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ☰ TaskFlow   [Search task...]                🔔 (0)   [Avatar: Minh]    │
+├──────────┬──────────────────────────────────────────────────────────────┤
+│ 👤 My Tasks│ ⚙️ Workspace Settings > Members                                │
+│ 👥 Team    │                                                              │
+│ 📁 Projects│ [✉️ Email address.......] [ Send Invite ]                      │
+│ 📊 Reports │                                                              │
+│ ⚙️ Settings│ | User             | Role      | Status   | Actions        |   │
+│          │ |------------------|-----------|----------|----------------|   │
+│          │ | 👤 admin@...     | [ ADMIN ▾]| Active   | [⋯]            |   │
+│          │ | 👤 lan@...       | [MEMBER ▾]| Active   | [⋯]            |   │
+│          │ | ✉️ tuan@...      | [MEMBER ▾]| Pending  | [Resend][Drop] |   │
+└──────────┴──────────────────────────────────────────────────────────────┘
+```
+
+### 10.5 Task Detail Panel (Slide-over)
+Bảng thông tin chi tiết của task (trượt từ phải sang). Xuất hiện khi bấm vào bất kỳ task nào (slide-over theo PRD 12.3).
+```text
+┌───────────────────────────────────────────────┬─────────────────────────┐
+│                                               │ ✕ Close                 │
+│                                               │                         │
+│                                               │ [TO DO ▾]               │
+│                                               │                         │
+│                                               │ ❖ Tên công việc (Title) │
+│               Lớp overlay mờ                  │                         │
+│               (Backdrop blur)                 │ Project:  [Project A ▾] │
+│                                               │ Assignee: [👤 Tuan ▾]   │
+│                                               │ Priority: [🚨 High ▾]   │
+│                                               │ Due date: [📅 15/05 ▾]  │
+│                                               │                         │
+│                                               │ 📝 Description          │
+│                                               │ Nội dung chi tiết task  │
+│                                               │ ...                     │
+│                                               │                         │
+│                                               │ 💬 Activity & Comments  │
+│                                               │ [Nhập comment...] [Gửi] │
+│                                               │ - 👤 Minh created task  │
+│                                               │ - 👤 Tuan: ok a         │
+└───────────────────────────────────────────────┴─────────────────────────┘
+```
