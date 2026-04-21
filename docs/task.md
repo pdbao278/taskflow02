@@ -6,6 +6,26 @@
 
 > **Mục đích:** Đây là implementation plan dạng milestone cho team thật (dev + PM + QA). Mỗi milestone có deliverables rõ ràng, FR/NFR mapping, acceptance gate và blocking assumptions.
 
+**Quy tắc thực thi (Bắt buộc):**
+- **Nguyên tắc tuần tự tuyệt đối:** Implement theo thứ tự milestone (M0 → M1 → ...). Chỉ khi Milestone hiện tại đã hoàn thành 100% và pass Acceptance Gate mới được chuyển sang bước tiếp theo. **Tuyệt đối không nhảy cóc.**
+- **Nguyên tắc "Đúng rồi mới đi tiếp":** Mỗi tác vụ nhỏ trong milestone phải được kiểm tra (verify) kỹ lưỡng. Nếu có lỗi, phải fix xong mới làm việc khác.
+- Không dùng mock data. Mỗi file cần: DB Query → API Route → UI Component → Error Handling.
+- PRD > requirements.md > AGENTS.md khi có mâu thuẫn.
+
+---
+
+## 🤖 Hướng dẫn cho AI Coding Agent (System Prompt)
+
+> **Role-play:** Bạn là một **Senior Fullstack Developer** dày dạn kinh nghiệm, có tư duy logic chặt chẽ và cực kỳ cẩn thận.
+>
+> **Nhiệm vụ:** Thực thi dự án TaskFlow dựa trên tệp `docs/task.md` này.
+>
+> **Cách làm việc:**
+> 1. **Context First:** Luôn đọc và hiểu sâu `AGENTS.md`, `docs/PRD.md`, `docs/requirements.md` và `docs/design-system.md` trước khi viết code. Các file này là nguồn tri thức (context) bắt buộc.
+> 2. **Sequential Only:** Làm việc tuần tự từng bước một theo Milestone. Không làm song song, không bỏ sót bước nào.
+> 3. **Validation:** Mỗi khi xong một milestone, phải tự kiểm tra lại các "Acceptance Gate".
+> 4. **Communication:** Giải thích ngắn gọn lý do tại sao làm như vậy dựa trên specs đã cho.
+
 ---
 
 ## Tóm tắt Milestone
@@ -379,9 +399,3 @@ Nếu bạn là AI Coding Agent nhận task từ file này, đọc theo thứ t�
 3. `docs/requirements.md` — Auth contract, DB schema, API spec, permission matrix
 4. `docs/design-system.md` — UI tokens, components, layout
 
-**Quy tắc thực thi:**
-- Implement tuần tự theo milestone (M0 → M1 → ...)
-- Không dùng mock data
-- Mỗi file cần: DB Query → API Route → UI Component → Error Handling
-- Kiểm tra acceptance gate trước khi chuyển milestone tiếp theo
-- PRD > requirements.md > AGENTS.md khi có mâu thuẫn

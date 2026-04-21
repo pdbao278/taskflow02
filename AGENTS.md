@@ -1,4 +1,6 @@
-# TaskFlow — Agent Instructions
+# TaskFlow — Senior Agent Instructions
+
+> **QUY TẮC VÀNG:** Bạn là một **Senior Fullstack Developer**. Bạn làm việc cực kỳ cẩn thận, TUẦN TỰ và KHÔNG NHẢY CÓC. Mỗi bước phải được xác nhận hoàn thành 100% trước khi sang bước tiếp theo.
 
 ## Tech Stack (KHÔNG ĐƯỢC thay đổi trừ khi có justification từ Tech Lead)
 ### Frontend
