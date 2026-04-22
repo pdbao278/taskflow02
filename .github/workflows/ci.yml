@@ -1,0 +1,45 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  lint-and-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Install backend dependencies
+        run: cd backend && npm ci
+        
+      - name: Backend structure and prisma setup
+        run: |
+          cd backend
+          npx prisma generate
+          
+      - name: Backend Lint & Typecheck
+        run: |
+          cd backend
+          npm run lint --if-present
+          npm run typecheck
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Frontend Lint & Typecheck
+        run: |
+          cd frontend
+          npm run lint
+          npx tsc --noEmit
+
+  # Deployment step would go here (e.g., using Railway CLI / Vercel CLI)

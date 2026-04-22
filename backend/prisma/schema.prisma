@@ -1,0 +1,281 @@
+// schema.prisma — TaskFlow Database Schema
+// 10 models as per requirements.md section 3.2
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ActivityType {
+  CREATED
+  STATUS_CHANGED
+  ASSIGNED
+  EDITED
+  COMMENTED
+  PRIORITY_CHANGED
+  DUE_DATE_CHANGED
+  DELETED
+  RESTORED
+}
+
+enum NotificationType {
+  ASSIGNED
+  MENTIONED
+  DUE_SOON
+  COMMENTED
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
+// ============================================================
+// Model 1: User
+// ============================================================
+model User {
+  id                    String    @id @default(uuid())
+  email                 String    @unique
+  name                  String
+  password_hash         String
+  failed_login_attempts Int       @default(0)
+  account_locked_until  DateTime?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  workspaces_created Workspace[]
+  memberships        WorkspaceMember[]
+  tasks_assigned     Task[]           @relation("TaskAssignee")
+  tasks_created      Task[]           @relation("TaskCreator")
+  comments           Comment[]
+  activity_logs      ActivityLog[]
+  notifications      Notification[]
+  refresh_tokens     RefreshToken[]
+
+  @@map("users")
+}
+
+// ============================================================
+// Model 2: Workspace
+// ============================================================
+model Workspace {
+  id         String   @id @default(uuid())
+  name       String
+  created_by String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  creator       User              @relation(fields: [created_by], references: [id])
+  members       WorkspaceMember[]
+  projects      Project[]
+  tasks         Task[]
+  comments      Comment[]
+  activity_logs ActivityLog[]
+  notifications Notification[]
+  invite_tokens InviteToken[]
+
+  @@map("workspaces")
+}
+
+// ============================================================
+// Model 3: WorkspaceMember
+// ============================================================
+model WorkspaceMember {
+  workspace_id String
+  user_id      String
+  role         Role     @default(MEMBER)
+  joined_at    DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([workspace_id, user_id])
+  @@index([workspace_id])
+  @@index([user_id])
+  @@map("workspace_members")
+}
+
+// ============================================================
+// Model 4: Project
+// ============================================================
+model Project {
+  id           String    @id @default(uuid())
+  workspace_id String
+  name         String
+  description  String?
+  color        String    @default("#4F46E5")
+  archived_at  DateTime?
+  deleted_at   DateTime?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@index([workspace_id])
+  @@map("projects")
+}
+
+// ============================================================
+// Model 5: Task
+// ============================================================
+model Task {
+  id           String     @id @default(uuid())
+  workspace_id String
+  project_id   String
+  title        String     @db.VarChar(200)
+  description  String?    @db.Text
+  status       TaskStatus @default(TODO)
+  priority     Priority   @default(MEDIUM)
+  assignee_id  String?
+  due_date     DateTime?
+  created_by   String
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
+  deleted_at   DateTime?
+
+  workspace     Workspace      @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  project       Project        @relation(fields: [project_id], references: [id], onDelete: Restrict)
+  assignee      User?          @relation("TaskAssignee", fields: [assignee_id], references: [id], onDelete: SetNull)
+  creator       User           @relation("TaskCreator", fields: [created_by], references: [id])
+  comments      Comment[]
+  activity_logs ActivityLog[]
+  notifications Notification[]
+
+  @@index([workspace_id])
+  @@index([project_id])
+  @@index([assignee_id])
+  @@index([status])
+  @@map("tasks")
+}
+
+// ============================================================
+// Model 6: Comment
+// ============================================================
+model Comment {
+  id           String   @id @default(uuid())
+  workspace_id String
+  task_id      String
+  user_id      String
+  content      String   @db.Text
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  task      Task      @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [user_id], references: [id])
+
+  @@index([task_id])
+  @@index([workspace_id])
+  @@map("comments")
+}
+
+// ============================================================
+// Model 7: ActivityLog (append-only — no DELETE endpoint)
+// ============================================================
+model ActivityLog {
+  id            String       @id @default(uuid())
+  workspace_id  String
+  task_id       String
+  user_id       String
+  action_type   ActivityType
+  field_changed String?
+  old_value     String?
+  new_value     String?
+  created_at    DateTime     @default(now())
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  task      Task      @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [user_id], references: [id])
+
+  @@index([task_id])
+  @@index([workspace_id])
+  @@map("activity_logs")
+}
+
+// ============================================================
+// Model 8: Notification
+// ============================================================
+model Notification {
+  id           String           @id @default(uuid())
+  workspace_id String
+  user_id      String
+  type         NotificationType
+  reference_id String
+  message      String
+  read_at      DateTime?
+  created_at   DateTime         @default(now())
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  task      Task      @relation(fields: [reference_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, read_at])
+  @@index([workspace_id])
+  @@map("notifications")
+}
+
+// ============================================================
+// Model 9: InviteToken
+// ============================================================
+model InviteToken {
+  id           String       @id @default(uuid())
+  workspace_id String
+  email        String
+  role         Role         @default(MEMBER)
+  token        String       @unique
+  status       InviteStatus @default(PENDING)
+  expires_at   DateTime
+  accepted_at  DateTime?
+  invited_by   String
+  created_at   DateTime     @default(now())
+
+  workspace Workspace @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([workspace_id])
+  @@map("invite_tokens")
+}
+
+// ============================================================
+// Model 10: RefreshToken
+// ============================================================
+model RefreshToken {
+  id         String    @id @default(uuid())
+  user_id    String
+  token_hash String    @unique
+  expires_at DateTime
+  revoked_at DateTime?
+  created_at DateTime  @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("refresh_tokens")
+}
